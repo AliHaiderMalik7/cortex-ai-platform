@@ -14,13 +14,29 @@ export function useConversations(token: string | null) {
     // aren't tied to an account), so skip the round trip entirely.
     if (!token) {
       setConversations([]);
+      setLoadingConversations(false);
       return;
     }
+    // Ignore a response that arrives after the token changed (logout, or a
+    // different account) so it can't overwrite the new user's list.
+    let cancelled = false;
     setLoadingConversations(true);
     fetch(`${API_URL}/conversations`, { headers: authHeaders(token) })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data: Conversation[]) => setConversations(data))
-      .finally(() => setLoadingConversations(false));
+      .then((data: Conversation[]) => {
+        if (!cancelled) setConversations(data);
+      })
+      // Backend unreachable: show the empty state rather than an unhandled
+      // promise rejection - the chat itself still works without history.
+      .catch(() => {
+        if (!cancelled) setConversations([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingConversations(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   async function fetchConversationMessages(id: number): Promise<ChatMessage[]> {
