@@ -5,6 +5,13 @@ import { useEffect, useState } from "react";
 import { API_URL, authHeaders } from "@/lib/api";
 import type { ChatMessage, Conversation } from "@/types";
 
+// Mirrors _derive_title in backend/app/routers/conversations.py, so an
+// optimistically added chat keeps the same title after a refetch/reload.
+function toConversationTitle(question: string): string {
+  const text = question.trim();
+  return text.length <= 60 ? text : `${text.slice(0, 57)}...`;
+}
+
 export function useConversations(token: string | null) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loadingConversations, setLoadingConversations] = useState(false);
@@ -50,7 +57,7 @@ export function useConversations(token: string | null) {
   // already looking at in the history list.
   function addConversation(id: number, firstQuestion: string) {
     setConversations((prev) => [
-      { id, created_at: new Date().toISOString(), title: firstQuestion.slice(0, 60) },
+      { id, created_at: new Date().toISOString(), title: toConversationTitle(firstQuestion) },
       ...prev,
     ]);
   }
