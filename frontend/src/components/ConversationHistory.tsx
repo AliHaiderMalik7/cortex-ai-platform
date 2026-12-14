@@ -49,7 +49,7 @@ export function ConversationHistory({
         ) : conversations.length === 0 ? (
           <p className="p-4 text-xs text-zinc-500">No conversations yet - ask something to start one.</p>
         ) : (
-          <ul className="flex flex-col gap-0.5 p-1.5">
+          <ul aria-label="Past conversations" className="flex flex-col gap-0.5 p-1.5">
             {conversations.map((c) => {
               const isActive = c.id === activeConversationId;
               return (
@@ -58,6 +58,10 @@ export function ConversationHistory({
                     type="button"
                     onClick={() => onSelect(c.id)}
                     disabled={disabled}
+                    // Titles are truncated visually - expose the full text on
+                    // hover, and mark the open chat for screen readers.
+                    title={c.title}
+                    aria-current={isActive ? "true" : undefined}
                     className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                       isActive
                         ? "bg-zinc-700 text-zinc-50 ring-1 ring-inset ring-zinc-600"
