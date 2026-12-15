@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -33,9 +35,19 @@ with SessionLocal() as db:
 
 app = FastAPI(title="Cortex Backend - Learning Demo")
 
+# Comma-separated list of frontend origins allowed to call the API. Defaults
+# to the local Next.js dev server; set FRONTEND_ORIGINS in .env (or the host's
+# env) for a deployed frontend, e.g. "https://cortex.example.com".
+# (.env is already loaded by app.config, imported via the routers above.)
+frontend_origins = [
+    origin.strip()
+    for origin in os.getenv("FRONTEND_ORIGINS", "http://localhost:3000").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # the Next.js frontend's origin
+    allow_origins=frontend_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
