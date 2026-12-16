@@ -43,7 +43,15 @@ def ask_claude(
     # --- Conversation memory --- (unchanged from before streaming)
     if request.conversation_id is not None:
         conversation = db.get(ConversationDB, request.conversation_id)
-        if not conversation:
+        # A conversation owned by a logged-in user can only be continued by
+        # that same user - otherwise guessing/enumerating conversation_ids
+        # would let anyone read and inject into someone else's chat history.
+        # An anonymous (user_id is None) conversation has no identity to
+        # check against, same tradeoff as anonymous tickets.
+        owned_by_someone_else = conversation and conversation.user_id is not None and (
+            current_user is None or conversation.user_id != current_user.id
+        )
+        if not conversation or owned_by_someone_else:
             raise HTTPException(status_code=404, detail="Conversation not found")
     else:
         conversation = ConversationDB(user_id=current_user.id if current_user else None)

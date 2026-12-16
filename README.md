@@ -22,3 +22,34 @@ Cortex is a full-stack AI operations platform that gives businesses a single int
 ## Why This Project
 
 Cortex was built to demonstrate end-to-end AI engineering — from data ingestion and embeddings, through agentic reasoning and model fine-tuning, to production deployment and monitoring — reflecting the real, applied skill set modern AI/ML engineering roles require, not just isolated ML notebooks.
+
+## Running Locally
+
+**Backend** (FastAPI, from `backend/`):
+
+```bash
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload      # http://127.0.0.1:8000, docs at /docs
+```
+
+Create `backend/.env`:
+
+| Variable | Required | Default |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Yes | - |
+| `JWT_SECRET_KEY` | In production | insecure dev value |
+| `DATABASE_URL` | No | `sqlite:///./tickets.db` |
+| `FRONTEND_ORIGINS` | No | `http://localhost:3000` (comma-separated) |
+
+Demo accounts for each role are seeded on first run.
+
+**Frontend** (Next.js, from `frontend/`):
+
+```bash
+npm install
+npm run dev                    # http://localhost:3000
+```
+
+Set `NEXT_PUBLIC_API_URL` if the backend isn't at `http://127.0.0.1:8000`.

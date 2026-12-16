@@ -12,6 +12,12 @@ export type ChatMessage = {
   sources?: string[];
 };
 
+export type Conversation = {
+  id: number;
+  created_at: string;
+  title: string;
+};
+
 export type UploadedDoc = {
   filename: string;
   pages: number;
