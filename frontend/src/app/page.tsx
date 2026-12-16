@@ -12,7 +12,7 @@ export default function AssistantPage() {
   const [historyError, setHistoryError] = useState<string | null>(null);
 
   async function handleSelect(id: number) {
-    if (id === chatState.conversationId) return;
+    if (id === chatState.conversationId || chatState.asking) return;
     setSelectingId(id);
     setHistoryError(null);
     try {
@@ -33,6 +33,7 @@ export default function AssistantPage() {
         activeConversationId={chatState.conversationId}
         selectingId={selectingId}
         isLoggedIn={isLoggedIn}
+        disabled={chatState.asking}
         onSelect={handleSelect}
         onNewChat={chatState.startNewConversation}
       />

@@ -8,6 +8,9 @@ type ConversationHistoryProps = {
   activeConversationId: number | null;
   selectingId: number | null;
   isLoggedIn: boolean;
+  // True while an answer is streaming - switching chats mid-stream would let
+  // the remaining chunks land in whichever conversation was opened instead.
+  disabled: boolean;
   onSelect: (id: number) => void;
   onNewChat: () => void;
 };
@@ -18,6 +21,7 @@ export function ConversationHistory({
   activeConversationId,
   selectingId,
   isLoggedIn,
+  disabled,
   onSelect,
   onNewChat,
 }: ConversationHistoryProps) {
@@ -26,7 +30,8 @@ export function ConversationHistory({
       <button
         type="button"
         onClick={onNewChat}
-        className="flex items-center justify-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-700"
+        disabled={disabled}
+        className="flex items-center justify-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-zinc-800"
       >
         <IconPlus />
         New chat
@@ -52,7 +57,8 @@ export function ConversationHistory({
                   <button
                     type="button"
                     onClick={() => onSelect(c.id)}
-                    className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors ${
+                    disabled={disabled}
+                    className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                       isActive
                         ? "bg-zinc-700 text-zinc-50 ring-1 ring-inset ring-zinc-600"
                         : "text-zinc-400 hover:bg-zinc-700/60 hover:text-zinc-200"
