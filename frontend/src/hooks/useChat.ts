@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { API_URL, authHeaders } from "@/lib/api";
 import type { ChatMessage } from "@/types";
 
-export function useChat(token: string | null) {
+export function useChat(token: string | null, onNewConversation?: (id: number, firstQuestion: string) => void) {
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [asking, setAsking] = useState(false);
@@ -47,6 +47,11 @@ export function useChat(token: string | null) {
 
     // Placeholder assistant message, empty at first - streamed text fills
     // it in via appendToLastMessage as chunks arrive.
+    // Captured now, before setConversationId can run - state updates are
+    // async, so reading conversationId inside the "done" handler below could
+    // already reflect the id this same call just set.
+    const isNewConversation = conversationId === null;
+
     setMessages((prev) => [...prev, { role: "user", content: trimmed }, { role: "assistant", content: "" }]);
     setQuestion("");
     setAsking(true);
@@ -91,6 +96,7 @@ export function useChat(token: string | null) {
           } else if (event.type === "done") {
             setConversationId(event.conversation_id);
             setSourcesOnLastMessage(event.sources ?? []);
+            if (isNewConversation) onNewConversation?.(event.conversation_id, trimmed);
           } else if (event.type === "error") {
             throw new Error(event.detail ?? "Something went wrong");
           }
@@ -103,5 +109,31 @@ export function useChat(token: string | null) {
     }
   }
 
-  return { question, setQuestion, messages, asking, askError, ask, chatEndRef };
+  // Swap in a past conversation's messages instead of continuing the
+  // current one - used by the history panel to resume an old chat.
+  function loadConversation(id: number, pastMessages: ChatMessage[]) {
+    setConversationId(id);
+    setMessages(pastMessages);
+    setAskError(null);
+  }
+
+  function startNewConversation() {
+    setConversationId(null);
+    setMessages([]);
+    setQuestion("");
+    setAskError(null);
+  }
+
+  return {
+    question,
+    setQuestion,
+    messages,
+    asking,
+    askError,
+    ask,
+    chatEndRef,
+    conversationId,
+    loadConversation,
+    startNewConversation,
+  };
 }

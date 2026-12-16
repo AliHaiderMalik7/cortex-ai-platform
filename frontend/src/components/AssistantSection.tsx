@@ -38,7 +38,7 @@ export function AssistantSection({
   chatEndRef,
 }: AssistantSectionProps) {
   return (
-    <section>
+    <section className="flex h-full min-h-[26rem] flex-col">
       <div className="mb-4 flex items-center gap-2.5">
         <span className="flex h-8 w-8 items-center justify-center rounded-md bg-violet-500/10 text-violet-400">
           <IconSparkle />
@@ -46,9 +46,9 @@ export function AssistantSection({
         <h2 className="text-sm font-semibold text-zinc-100">Ask the assistant</h2>
       </div>
 
-      <div className="flex flex-col overflow-hidden rounded-md border border-zinc-700 bg-zinc-800 shadow-lg shadow-black/20">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-zinc-700 bg-zinc-800 shadow-lg shadow-black/20">
         {/* Tinted canvas, distinct from the card chrome around it */}
-        <div className="scrollbar-thin flex max-h-[28rem] min-h-[11rem] flex-col gap-4 overflow-y-auto bg-zinc-900/40 px-5 py-5">
+        <div className="scrollbar-thin flex flex-1 flex-col justify-end gap-4 overflow-y-auto bg-zinc-900/40 px-5 py-5">
           {messages.length === 0 && !asking && (
             <div className="animate-fade-in-up flex items-start gap-3">
               <AssistantAvatar />

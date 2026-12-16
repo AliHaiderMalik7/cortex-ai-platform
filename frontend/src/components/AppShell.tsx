@@ -33,10 +33,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar {...authProps} />
       <MobileNav isOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} {...authProps} />
 
-      <div className="min-w-0 flex-1">
+      <div className="flex h-screen min-w-0 flex-1 flex-col">
         <Header title={activePage.title} subtitle={activePage.subtitle} onMenuClick={() => setMobileNavOpen(true)} />
 
-        <main className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-10 md:px-10 md:py-12">{children}</main>
+        {/* main is its own scroll pane (not the whole page) - that's what
+            lets a page opt into filling 100% of the real remaining height
+            (see the Assistant route) instead of guessing a vh offset. Pages
+            that don't opt in just keep their natural height, same as before. */}
+        <main className="mx-auto flex w-full min-h-0 max-w-7xl flex-1 flex-col gap-12 overflow-y-auto px-6 py-10 md:px-10 md:py-12">
+          {children}
+        </main>
       </div>
     </div>
   );
