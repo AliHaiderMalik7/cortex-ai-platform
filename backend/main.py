@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.auth import hash_password
 from app.database import SessionLocal, init_db
 from app.db_models import TicketDB, UserDB
-from app.routers import ask, auth, documents, tickets
+from app.routers import ask, auth, conversations, documents, tickets
 
 init_db()
 
@@ -50,3 +50,4 @@ app.include_router(auth.router)
 app.include_router(tickets.router)
 app.include_router(ask.router)
 app.include_router(documents.router)
+app.include_router(conversations.router)

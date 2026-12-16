@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel
@@ -66,3 +67,18 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+
+class MessageOut(BaseModel):
+    role: str
+    content: str
+
+    model_config = {"from_attributes": True}
+
+
+class ConversationOut(BaseModel):
+    id: int
+    created_at: datetime
+    # Derived from the first user message, not stored on the row - see
+    # app/routers/conversations.py.
+    title: str
